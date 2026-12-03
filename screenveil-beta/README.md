@@ -5,44 +5,45 @@
   </picture>
 </p>
 
-# 🛡️ ScreenVeil · Beta cerrada
+# ScreenVeil · Closed Beta
 
-**PROMPTU AI STUDIOS** · Del 3 al 17 de diciembre de 2026 · 10 cupos · Gratis
+**PROMPTU AI STUDIOS** · December 3–17, 2026 · 10 spots · Free
 
-👉 **[Inscríbete aquí](https://tally.so/r/4axPdY)** · Página de la beta: [huggingface.co/spaces/PROMPTUAI/screenveil-beta](https://huggingface.co/spaces/PROMPTUAI/screenveil-beta)
+👉 **[Sign up here](https://tally.so/r/4axPdY)** · Beta access: [huggingface.co/spaces/PROMPTUAI/screenveil-beta](https://huggingface.co/spaces/PROMPTUAI/screenveil-beta)
 
-Antes de reenviar una foto, creerle a una nota de voz o abrir un PDF, pásalo por ScreenVeil. Te dice si fue generado o editado con IA, si trae datos escondidos o si es peligroso abrirlo. Cada archivo sale con una alerta 🟢 🟡 🟠 🔴 y su código SHA-256.
+Before you forward a photo, trust a voice note or open a PDF, run it through ScreenVeil. It tells you whether the file was generated or edited with AI, carries hidden data, or is unsafe to open. Every file gets a 🟢 🟡 🟠 🔴 alert and its SHA-256 fingerprint.
 
-## Qué revisa
+## What it checks
 
-| Archivo | Qué busca |
+| File | What it looks for |
 |---|---|
-| Fotos | Imágenes hechas con IA, retoques de Google Fotos y Samsung, objetos o fondos borrados, credenciales C2PA |
-| Voz | Voz clonada y la marca de agua AudioSeal. En pruebas internas detectó 80 de 80 voces de IA; en 110 notas de WhatsApp reales dio 2 falsas alarmas |
-| Sonido entre agentes | Gibberlink (ggwave), tonos DTMF y ultrasonido, con el mensaje descifrado |
-| Documentos | Macros, JavaScript, plantillas remotas, adjuntos ejecutables, PDF modificados después de firmados |
-| Videos | La imagen y la pista de audio |
-| ZIP y ejecutables | Abre el comprimido y revisa cada archivo. Lo que no se puede verificar nunca sale en verde |
+| Photos | AI-generated images, Google Photos and Samsung retouching, erased objects or backgrounds, C2PA credentials |
+| Voice | Cloned voices (80 of 80 AI voices caught in internal tests; 2 false alarms on 110 real WhatsApp voice notes) and the AudioSeal watermark |
+| Agent-to-agent sound | Gibberlink / ggwave, DTMF tones and ultrasound, with the decoded message |
+| Documents | Macros, JavaScript, remote templates, executable attachments, PDFs modified after signing |
+| Videos | Both the picture and the audio track |
+| Archives and installers | Opens ZIP files and checks every file inside; shows whether installers are digitally signed and by whom. Anything that cannot be verified never shows as green |
+| AI models | GGUF, PyTorch, pickle and safetensors files or a Hugging Face link: poisoned chat templates, code that runs on load, payloads appended to the model |
 
-## Cómo funciona la beta
+## How the beta works
 
-1. Te inscribes (cupo de 10) y recibes tu código de probador.
-2. Cumples 4 misiones cortas desde el celular:
-   - **Misión 1 (3-5 dic):** fotos.
-   - **Misión 2 (6-9 dic):** voz.
-   - **Misión 3 (10-13 dic):** documentos.
-   - **Misión 4 (14-16 dic):** videos y ZIP.
-3. En cada resultado tocas **¿Acertó?** y nos dices si el veredicto fue correcto.
-4. Respondes la encuesta final (16-17 dic, 5 minutos).
+1. Sign up (10 spots) and receive your tester code.
+2. Complete 4 short missions:
+   - **Mission 1 (Dec 3–5):** photos.
+   - **Mission 2 (Dec 6–9):** voice.
+   - **Mission 3 (Dec 10–13):** documents.
+   - **Mission 4 (Dec 14–16):** videos and ZIP files.
+3. On each result, tap **Was it right?** and tell us whether the verdict was correct.
+4. Answer the final survey (Dec 16–17, 5 minutes).
 
-**Lo que recibes:** si completas 3 de las 4 misiones y la encuesta, tienes 50% de descuento en tu licencia personal, válido 60 días desde el lanzamiento.
+**What you get:** complete 3 of the 4 missions plus the survey and receive 50% off a personal license, valid for 60 days after launch.
 
-## Reglas
+## Rules
 
-- Es una beta: puede equivocarse, y para eso te necesitamos.
-- Los archivos se analizan y se descartan. Solo guardamos el código del archivo y el veredicto.
-- No subas archivos de otras personas sin su permiso.
-- ¿Errores o ideas? Abre un *issue* en este repositorio o escribe en la pestaña [Community](https://huggingface.co/spaces/PROMPTUAI/screenveil-beta/discussions) de la página de la beta.
+- This is a beta: it can make mistakes, and that is why we need you.
+- Files are analyzed and discarded. We only keep each file's fingerprint and verdict.
+- Do not upload other people's files without their permission.
+- Bugs or ideas? Open an *issue* in this repository or post in the beta page's [Community](https://huggingface.co/spaces/PROMPTUAI/screenveil-beta/discussions) tab.
 
 ---
 PROMPTU AI STUDIOS · Guatemala · team.promptuai@gmail.com
