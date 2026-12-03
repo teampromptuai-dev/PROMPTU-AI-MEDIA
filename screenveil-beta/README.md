@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="marca/screenveil-logo-oscuro.jpg">
+    <img src="marca/screenveil-logo-claro.jpg" alt="ScreenVeil by PROMPTU AI STUDIOS" width="520">
+  </picture>
+</p>
+
 # 🛡️ ScreenVeil · Beta cerrada
 
 **PROMPTU AI STUDIOS** · Del 3 al 17 de diciembre de 2026 · 10 cupos · Gratis
