@@ -1,6 +1,6 @@
 # ScreenVeil Lab Report, December 2026
 
-PROMPTU AI STUDIOS · teampromptuai-dev.github.io · Engine 0.40.0 (media) / 0.40.1 (hidden-data fix) · Report date: 18 December 2026 · Revision 3
+PROMPTU AI STUDIOS · teampromptuai-dev.github.io · Baseline engine 0.40.0; current engine 0.42.0 · Report date: 18 December 2026 · Revision 4
 
 ## 1. Summary
 
@@ -8,12 +8,12 @@ ScreenVeil was tested in-house on 1,888 files whose origin is known in advance. 
 
 **Counting rule.** A detection means the AI status was "HIGH AI SUSPICION" (red) or "SUSPECTED AI" (orange). The 95% intervals are Wilson intervals.
 
-| Area | Detected (AI files) | False alarms (real files) | Files |
-|---|---|---|---|
-| AI images, all generators | 181/238 = 76.1% (70.2–81.0%) | 3/160 = 1.9% (0.6–5.4%); red on real: 1/160 | 398 |
-| AI images, Stable Diffusion 1.4 / 2.1 / XL | 45/45 = 100% (92.1–100%) | (see row above) | 45 |
-| AI images, 16 current generators (OpenFake) | 95/133 = 71.4% (63.2–78.4%) | 2/100 = 2.0% (0.6–7.0%) | 233 |
-| AI video, 10 generators | 35/50 = 70.0% (56.2–80.9%) | 2/100 = 2.0% (0.6–7.0%); red on real: 0/100 | 150 |
+| Area | Detected, engine 0.40.0 | Detected, engine 0.42.0 | False alarms (real files), both versions | Files |
+|---|---|---|---|---|
+| AI images, all generators | 181/238 = 76.1% (70.2–81.0%) | **197/238 = 82.8% (77.5–87.0%)** | 3/160 = 1.9% (0.6–5.4%); red on real: 1/160 | 398 |
+| AI images, Stable Diffusion 1.4 / 2.1 / XL | 45/45 = 100% (92.1–100%) | 45/45 | (see row above) | 45 |
+| AI images, 16 current generators (OpenFake) | 95/133 = 71.4% (63.2–78.4%) | **110/133 = 82.7% (75.4–88.2%)** | 2/100 = 2.0% (0.6–7.0%) | 233 |
+| AI video, 10 generators | 35/50 = 70.0% (56.2–80.9%) | **38/50 = 76.0% (62.6–85.7%)** | 2/100 = 2.0% (0.6–7.0%); red on real: 0/100 | 150 |
 | Synthetic and cloned voices, English, 6 generators | 58/60 = 96.7% (88.6–99.1%) | 1/90 = 1.1% (0.2–6.0%); red on real: 0/90 | 150 |
 | Synthetic voices, Spanish, 3 generators | 40/40 = 100% (91.2–100%) | 0/33 = 0% (0–10.4%) | 73 |
 | Hidden instructions aimed at AI agents | 28/28 gate cases | 0/981 clean real files (upper bound 0.4%) | 1,009 |
@@ -27,8 +27,17 @@ ScreenVeil was tested in-house on 1,888 files whose origin is known in advance. 
    - Spanish: three generators were caught at 40/40, with 0 false alarms on 33 real Spanish voices.
    - No real voice in either language received a red alert.
 2. **Real files are rarely accused.** Across 383 real photos, videos and voices, AI false alarms stayed at 2% or less. Only 1 real file in 383 received a red AI alert.
-3. **Images: strong on some generators, weak on others.** Midjourney 7, GPT-image-1.5 and the Stable Diffusion family are detected at 92–100%. **FLUX.2 [klein] is detected at 1 in 12. ScreenVeil does not currently protect against it.** Recraft v3 is caught 6 times in 12 and DeepFloyd IF 41 times in 60.
-4. **Video: strong on some generators, weak on others.** Veo 3.1, Veo 3.1 Fast, Sora 2 and Wan 2.6 were caught 20 times in 20. **Kling-family clips (0/5), HunyuanVideo 1.5 (1/5) and LTX-2 (1/5) are not reliably detected.**
+3. **Images.** Midjourney 7, GPT-image-1.5 and the Stable Diffusion family are detected at 92–100%. Engine 0.42.0 adds an independent detector (section 7A), which lifts:
+   - all AI images from 76.1% to 82.8%;
+   - **FLUX.2 [klein] from 1/12 to 8/12**;
+   - with no new false alarm on the 160 real photos.
+
+   **Recraft v3 is still caught only 6 times in 12.** DeepFloyd IF is caught 42 times in 60.
+4. **Video.** Veo 3.1, Veo 3.1 Fast, Sora 2 and Wan 2.6 were caught 20 times in 20. Engine 0.42.0 lifts:
+   - HunyuanVideo 1.5 from 1/5 to 3/5;
+   - LongCat from 4/5 to 5/5.
+
+   **Kling-family clips (0/5) and LTX-2 (1/5) are still not detected.**
 5. **One engine fault was found and fixed the same day.** The hidden-data check raised false "Suspicious" alerts on genuine Photoshop resources. Engine 0.40.1 removes them: on the same 60 photos, 3 false alerts became 0 (section 6).
 
 ## 2. Method
@@ -173,6 +182,60 @@ Real voices (n = 90): 88 "NO AI SIGNS", 1 "No speech" and 1 "SUSPECTED AI" (oran
 - Staging live checks passed.
 - Production runs 0.40.1. The first 60-minute watch was interrupted when the project's compute balance ran out and all Spaces paused. After the Spaces were resumed, a full 60-minute watch was run: health returned 0.40.1 every 5 minutes and both production Spaces stayed RUNNING.
 
+## 7A. Engine 0.41.0 / 0.42.0: second, independent AI detector
+
+**Detector.** wiltodelta/raiw-source-classify, v12 weights:
+- Licence: Apache-2.0.
+- Runtime: CPU only (ONNX), so it uses no GPU.
+- Weights: pickle-free, revision pinned to f32dc1bd.
+- Package: raiw-source-classify 0.13.0.
+
+**Pre-adoption review.**
+- The package has no network access beyond the pinned weights download, no pickle and no code execution.
+- The detector is ranked first for zero false positives on a public 20-detector leaderboard. That leaderboard is published by the detector's own author, so ScreenVeil re-measured it independently on the files of this report.
+
+**Fusion rule.** The new detector can raise a "no signs" or "inconclusive" result to SUSPECTED (orange). It never produces HIGH (red) and never lowers a verdict.
+- **Images:** one positive is enough to raise the result.
+- **Video:** at least 2 of the 8 sampled frames must be positive.
+
+**Measurement.**
+- *Offline, on CPU, on the same files as sections 3–4.* All 398 images matched the report's SHA-256 values.
+  - Images: 197/238 AI detected (0.40.0: 181). The new detector alone flagged 0 of the 160 real photos.
+  - Video: 38/50 AI detected (0.40.0: 35). The new detector flagged no frame at all in any of the 100 real videos.
+- *Confirmed on staging after each release.*
+  - 0.41.0: FLUX.2 [klein] 8/12 (was 1/12). Real photos: the same 2 alerts in 138 that 0.40.0 already gave, no new one.
+  - 0.42.0: HunyuanVideo 1.5 3/5, LongCat 5/5, Kling-family 0/5, LTX-2 1/5. 0 alerts on 26 real Kinetics clips.
+
+**Per-generator detection (images, engine 0.42.0):**
+
+| Generators | Detected |
+|---|---|
+| FLUX.2 [klein] | 8/12 |
+| Recraft v3 | 6/12 |
+| Veo 3 stills | 10/12 |
+| Wan 2.5 stills | 8/12 |
+| Z-Image Turbo | 9/12 |
+| GPT-image-1.5 | 11/12 |
+| Midjourney 7 | 12/12 |
+| Illustrious | 12/12 |
+| Halfmoon | 5/5 |
+| Ideogram 2.0 | 4/4 |
+| Seedream 5.0 | 5/5 |
+| Recraft v2 | 3/3 |
+| Nano Banana Pro | 3/4 |
+| Lumina | 6/6 |
+| Aurora | 5/6 |
+| Frames | 3/4 |
+| DeepFloyd IF | 42/60 |
+
+**Results files.**
+- `eval/candidate_raiw_2026-12-18.json`
+- `eval/candidate_raiw_video_2026-12-18.json`
+- `eval/lab_check_v0.41.0_staging.json`
+- `eval/lab_check_v0.42.0_staging.json`
+
+**Production.** Each version ran a 60-minute production watch with automatic rollback. Both watches ended OK with no rollback; see `eval/release_v0.42.0_screenveil+screenveil-api.json`.
+
 ## 7. File-threat modules
 
 - **Hidden instructions aimed at AI agents (v0.32.0).**
@@ -212,13 +275,13 @@ Dedicated GPU hardware is planned from the first sale and is not part of these f
 
 ## 9. Known limits and next engineering actions
 
-**Not detected reliably**
-- FLUX.2 [klein] images: 1/12.
+**Not detected reliably (engine 0.42.0)**
 - Kling-family video: 0/5.
-- HunyuanVideo 1.5: 1/5.
 - LTX-2: 1/5.
 - Recraft v3: 6/12.
-- DeepFloyd IF: 41/60.
+- HunyuanVideo 1.5: 3/5.
+- FLUX.2 [klein]: 8/12.
+- DeepFloyd IF: 42/60.
 
 **Action:** evaluate additional open detectors on these generators. An addition ships only if it raises detection on them without raising false alarms on the 383 real files of this report.
 
